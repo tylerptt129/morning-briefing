@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FF8C42">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Morning">
+  <title>Morning</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-start: #FFE4CC;
+      --bg-end: #FFF8F0;
+      --card-bg: rgba(255, 255, 255, 0.80);
+      --card-shadow: 0 2px 20px rgba(200, 80, 20, 0.07);
+      --accent: #FF8C42;
+      --accent-light: rgba(255, 140, 66, 0.12);
+      --text-primary: #1A1A2E;
+      --text-secondary: #6B6070;
+      --text-tertiary: #B0A8B2;
+      --border: rgba(0, 0, 0, 0.06);
+      --radius: 22px;
+      --radius-sm: 13px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-start: #10141E;
+        --bg-end: #1A2030;
+        --card-bg: rgba(255, 255, 255, 0.05);
+        --card-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+        --accent: #FFA060;
+        --accent-light: rgba(255, 160, 96, 0.13);
+        --text-primary: #EDE8E0;
+        --text-secondary: #9A9098;
+        --text-tertiary: #5A5460;
+        --border: rgba(255, 255, 255, 0.07);
+      }
+    }
+
+    html { height: 100%; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(150deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100svh;
+      padding: max(env(safe-area-inset-top, 0px), 20px) 0 max(env(safe-area-inset-bottom, 0px), 24px);
+    }
+
+    .container {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    .header {
+      text-align: center;
+      padding: 20px 0 16px;
+      position: relative;
+    }
+
+    .greeting {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .time-display {
+      font-size: 64px;
+      font-weight: 200;
+      letter-spacing: -3px;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .date-display {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .settings-btn {
+      position: fixed;
+      top: max(env(safe-area-inset-top, 0px), 14px);
+      right: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      font-size: 17px;
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* ── Cards ────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeUp 0.45s ease backwards;
+    }
+    .card:nth-child(1) { animation-delay: 0.04s; }
+    .card:nth-child(2) { animation-delay: 0.10s; }
+    .card:nth-child(3) { animation-delay: 0.16s; }
+    .card:nth-child(4) { animation-delay: 0.22s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    /* ── Weather ──────────────────────────────────────────── */
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .weather-emoji { font-size: 54px; line-height: 1; }
+
+    .weather-temp {
+      font-size: 46px;
+      font-weight: 300;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .weather-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .weather-location {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .weather-meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .weather-meta-item {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .weather-meta-item strong { color: var(--text-primary); }
+
+    .weather-hint {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      font-style: italic;
+    }
+
+    /* ── Priorities ───────────────────────────────────────── */
+    .priorities-list { list-style: none; }
+
+    .priority-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .priority-item:last-child { border-bottom: none; }
+
+    .priority-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s, border-color 0.18s;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .priority-check.done {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .priority-check.done::after {
+      content: '✓';
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .priority-input {
+      flex: 1;
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      padding: 0;
+    }
+
+    .priority-input::placeholder { color: var(--text-tertiary); }
+    .priority-input.strikethrough { text-decoration: line-through; color: var(--text-tertiary); }
+
+    /* ── Schedule / Notes ─────────────────────────────────── */
+    .notes-area {
+      width: 100%;
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      resize: none;
+      min-height: 80px;
+      line-height: 1.65;
+    }
+
+    .notes-area::placeholder { color: var(--text-tertiary); }
+
+    .cal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 16px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Settings modal ───────────────────────────────────── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: flex-end;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 28px 28px 0 0;
+      padding: 32px 24px max(env(safe-area-inset-bottom, 0px), 32px);
+      width: 100%;
+      border: 1px solid var(--border);
+    }
+
+    .modal h2 { font-size: 21px; font-weight: 700; margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--accent-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-input:focus { border-color: var(--accent); }
+
+    .btn-save {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .install-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<button class="settings-btn" onclick="openSettings()">⚙️</button>
+
+<div class="container">
+
+  <div class="header">
+    <div class="greeting" id="greeting">Good morning, Tyler</div>
+    <div class="time-display" id="clock">--:--</div>
+    <div class="date-display" id="date-display"></div>
+  </div>
+
+  <!-- Weather -->
+  <div class="card">
+    <div class="card-label">Weather</div>
+    <div id="weather-content">
+      <p class="weather-hint">Fetching your weather…</p>
+    </div>
+  </div>
+
+  <!-- Top 3 -->
+  <div class="card">
+    <div class="card-label">Top 3 Today</div>
+    <ul class="priorities-list">
+      <li class="priority-item">
+        <div class="priority-check" id="chk0" onclick="togglePriority(0)"></div>
+        <input class="priority-input" id="p0" type="text" placeholder="First priority…" oninput="savePriorities()">
+      </li>
+      <li class="priority-item">
+        <div class="priority-check" id="chk1" onclick="togglePriority(1)"></div>
+        <input class="priority-input" id="p1" type="text" placeholder="Second priority…" oninput="savePriorities()">
+      </li>
+      <li class="priority-item">
+        <div class="priority-check" id="chk2" onclick="togglePriority(2)"></div>
+        <input class="priority-input" id="p2" type="text" placeholder="Third priority…" oninput="savePriorities()">
+      </li>
+    </ul>
+  </div>
+
+  <!-- Schedule -->
+  <div class="card">
+    <div class="card-label">Today's Schedule</div>
+    <div id="cal-synced-badge" style="display:none;font-size:12px;color:var(--accent);margin-bottom:10px;font-weight:600;">✓ Synced from Apple Calendar</div>
+    <div id="cal-events" style="display:none;font-size:15px;line-height:1.8;white-space:pre-wrap;color:var(--text-primary);"></div>
+    <textarea class="notes-area" id="schedule"
+      placeholder="No events synced yet.&#10;&#10;Set up the iOS Shortcut (see instructions) to auto-populate this from Apple Calendar each morning."
+      oninput="save('schedule')"></textarea>
+    <button class="cal-btn" onclick="openCalendar()">📅 Open Calendar App</button>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <div class="card-label">Daily Notes</div>
+    <textarea class="notes-area" id="notes"
+      style="min-height: 120px;"
+      placeholder="A blank slate. Brain dump, ideas, anything…"
+      oninput="save('notes')"></textarea>
+  </div>
+
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="overlay" onclick="closeSettings(event)">
+  <div class="modal">
+    <h2>Settings</h2>
+    <div class="form-group">
+      <label class="form-label" for="name-input">Your Name</label>
+      <input class="form-input" type="text" id="name-input" placeholder="Tyler" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="unit-select">Temperature</label>
+      <select class="form-input" id="unit-select">
+        <option value="fahrenheit">Fahrenheit (°F)</option>
+        <option value="celsius">Celsius (°C)</option>
+      </select>
+    </div>
+    <button class="btn-save" onclick="saveSettings()">Save</button>
+    <p class="install-hint">On iPhone: tap the Share button → "Add to Home Screen"<br>to install as an app.</p>
+  </div>
+</div>
+
+<script>
+// ── Weather codes (WMO) ─────────────────────────────────────
+const WC = {
+  0:  ['☀️','Clear'],        1:  ['🌤️','Mainly clear'],
+  2:  ['⛅','Partly cloudy'], 3:  ['☁️','Overcast'],
+  45: ['🌫️','Foggy'],        48: ['🌫️','Icy fog'],
+  51: ['🌦️','Light drizzle'],53: ['🌦️','Drizzle'],       55: ['🌧️','Heavy drizzle'],
+  61: ['🌧️','Light rain'],   63: ['🌧️','Rain'],           65: ['🌧️','Heavy rain'],
+  71: ['🌨️','Light snow'],   73: ['❄️','Snow'],            75: ['❄️','Heavy snow'],
+  80: ['🌦️','Light showers'],81: ['🌧️','Showers'],        82: ['⛈️','Heavy showers'],
+  95: ['⛈️','Thunderstorm'], 96: ['⛈️','Thunderstorm+hail'],99:['⛈️','Thunderstorm+hail'],
+};
+
+// ── State ───────────────────────────────────────────────────
+const DAY = new Date().toISOString().slice(0, 10);
+let done = [false, false, false];
+
+// ── Boot ────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  tick();
+  setInterval(tick, 30000);
+  renderDate();
+  loadAll();
+  loadCalendarFromURL();
+  loadWeather();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+});
+
+// ── Clock / greeting ────────────────────────────────────────
+function tick() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const h12 = h % 12 || 12;
+  document.getElementById('clock').textContent = `${h12}:${String(m).padStart(2,'0')}`;
+  const name = ls('mbr_name') || 'Tyler';
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${g}, ${name}`;
+}
+
+function renderDate() {
+  document.getElementById('date-display').textContent =
+    new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+}
+
+// ── Weather ─────────────────────────────────────────────────
+function loadWeather() {
+  const el = document.getElementById('weather-content');
+  if (!navigator.geolocation) {
+    el.innerHTML = '<p class="weather-hint">Geolocation not available</p>';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude: lat, longitude: lon } = pos.coords;
+    const unit = ls('mbr_unit') || 'fahrenheit';
+    const sym = unit === 'fahrenheit' ? '°F' : '°C';
+    try {
+      const [wRes, gRes] = await Promise.all([
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=${unit}&forecast_days=1&timezone=auto`),
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`, { headers:{'Accept-Language':'en','User-Agent':'MorningBriefing/1.0'} })
+      ]);
+      const w = await wRes.json();
+      const g = await gRes.json();
+
+      const cur = w.current;
+      const day = w.daily;
+      const [emoji, desc] = WC[cur.weather_code] || ['🌡️','Unknown'];
+      const city = g.address?.city || g.address?.town || g.address?.village || '';
+      const state = g.address?.state_code || g.address?.state || '';
+      const loc = [city, state].filter(Boolean).join(', ');
+      const precip = day.precipitation_probability_max?.[0];
+
+      el.innerHTML = `
+        <div class="weather-main">
+          <div class="weather-emoji">${emoji}</div>
+          <div>
+            <div class="weather-temp">${Math.round(cur.temperature_2m)}${sym}</div>
+            <div class="weather-desc">${desc}</div>
+            ${loc ? `<div class="weather-location">${loc}</div>` : ''}
+          </div>
+        </div>
+        <div class="weather-meta">
+          <div class="weather-meta-item">Feels like <strong>${Math.round(cur.apparent_temperature)}${sym}</strong></div>
+          <div class="weather-meta-item">H <strong>${Math.round(day.temperature_2m_max[0])}${sym}</strong></div>
+          <div class="weather-meta-item">L <strong>${Math.round(day.temperature_2m_min[0])}${sym}</strong></div>
+          ${precip != null ? `<div class="weather-meta-item"><strong>${precip}%</strong> rain</div>` : ''}
+        </div>`;
+    } catch {
+      el.innerHTML = '<p class="weather-hint">Could not load weather</p>';
+    }
+  }, () => {
+    el.innerHTML = '<p class="weather-hint">Allow location access for weather</p>';
+  });
+}
+
+// ── Priorities ───────────────────────────────────────────────
+function togglePriority(i) {
+  done[i] = !done[i];
+  document.getElementById(`chk${i}`).classList.toggle('done', done[i]);
+  document.getElementById(`p${i}`).classList.toggle('strikethrough', done[i]);
+  savePriorities();
+}
+
+function savePriorities() {
+  lsSet(`mbr_pri_${DAY}`, JSON.stringify({
+    texts: [0,1,2].map(i => document.getElementById(`p${i}`).value),
+    done
+  }));
+}
+
+function loadPriorities() {
+  const raw = ls(`mbr_pri_${DAY}`);
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    (d.texts || []).forEach((t,i) => { document.getElementById(`p${i}`).value = t; });
+    done = d.done || [false,false,false];
+    done.forEach((v,i) => {
+      document.getElementById(`chk${i}`).classList.toggle('done', v);
+      document.getElementById(`p${i}`).classList.toggle('strikethrough', v);
+    });
+  } catch {}
+}
+
+// ── Schedule + Notes ─────────────────────────────────────────
+function save(id) {
+  lsSet(`mbr_${id}_${DAY}`, document.getElementById(id).value);
+}
+
+function loadField(id) {
+  document.getElementById(id).value = ls(`mbr_${id}_${DAY}`) || '';
+}
+
+function loadAll() {
+  loadPriorities();
+  loadField('schedule');
+  loadField('notes');
+}
+
+// ── Calendar ─────────────────────────────────────────────────
+// Called by the iOS Shortcut via URL: morning.app/?cal=event1%0Aevent2
+function loadCalendarFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const cal = params.get('cal');
+  if (!cal) {
+    // Check if we have events saved for today already
+    const saved = ls(`mbr_cal_${DAY}`);
+    if (saved) showCalEvents(saved);
+    return;
+  }
+  const decoded = decodeURIComponent(cal);
+  lsSet(`mbr_cal_${DAY}`, decoded);
+  showCalEvents(decoded);
+  // Clean the URL so it looks tidy
+  window.history.replaceState({}, '', window.location.pathname);
+}
+
+function showCalEvents(text) {
+  const eventsEl = document.getElementById('cal-events');
+  const badge = document.getElementById('cal-synced-badge');
+  const textarea = document.getElementById('schedule');
+  if (text && text.trim()) {
+    eventsEl.textContent = text;
+    eventsEl.style.display = 'block';
+    badge.style.display = 'block';
+    textarea.style.display = 'none';
+  }
+}
+
+function openCalendar() {
+  window.location.href = 'calshow://';
+}
+
+// ── Settings ─────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('name-input').value = ls('mbr_name') || '';
+  document.getElementById('unit-select').value = ls('mbr_unit') || 'fahrenheit';
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeSettings(e) {
+  if (e.target.id === 'overlay') document.getElementById('overlay').classList.remove('open');
+}
+
+function saveSettings() {
+  const name = document.getElementById('name-input').value.trim();
+  const unit = document.getElementById('unit-select').value;
+  if (name) lsSet('mbr_name', name);
+  lsSet('mbr_unit', unit);
+  document.getElementById('overlay').classList.remove('open');
+  tick();
+  loadWeather();
+}
+
+// ── localStorage helpers ──────────────────────────────────────
+function ls(k)       { return localStorage.getItem(k); }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+</script>
+</body>
+</html>
